@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garden of Eden Project - Secure Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        body.corrupted {
+            background: #000;
+            animation: bodyFlicker 6s infinite steps(1);
+        }
+
+        @keyframes bodyFlicker {
+            0%, 100% { filter: brightness(1); }
+            7% { filter: brightness(0.92); }
+            8% { filter: brightness(1.03); }
+            33% { filter: brightness(0.95); }
+            34% { filter: brightness(1.02); }
+            61% { filter: brightness(0.9); }
+            62% { filter: brightness(1); }
+            89% { filter: brightness(0.96); }
+        }
+
+        .background-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,0,0,0.02) 60px, rgba(0,0,0,0.02) 61px),
+                repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,0,0,0.02) 60px, rgba(0,0,0,0.02) 61px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        body.corrupted .background-pattern {
+            opacity: 0.3;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 58px 42px 44px;
+            box-shadow: 0 20px 100px rgba(0, 0, 0, 0.08),
+                        0 8px 40px rgba(0, 0, 0, 0.04),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            max-width: 360px;
+            width: min(88vw, 360px);
+            transition: all 0.5s ease;
+            pointer-events: auto;
+        }
+
+        .container.corrupted {
+            background: rgba(20, 20, 20, 0.98);
+            box-shadow: 0 20px 100px rgba(255, 0, 0, 0.3),
+                        0 8px 40px rgba(139, 0, 0, 0.2),
+                        inset 0 0 100px rgba(255, 0, 0, 0.05);
+            border-color: rgba(139, 0, 0, 0.3);
+            animation: containerUnease 7s infinite ease-in-out;
+        }
+
+        @keyframes containerUnease {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            10% { transform: translate3d(1px, -1px, 0); }
+            11% { transform: translate3d(-1px, 1px, 0); }
+            48% { transform: translate3d(0, 0, 0); }
+            49% { transform: translate3d(1px, 0, 0); }
+            50% { transform: translate3d(-1px, 0, 0); }
+            80% { transform: translate3d(0, 1px, 0); }
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 42px;
+            position: relative;
+        }
+
+        .logo-container img {
+            width: min(100%, 210px);
+            height: auto;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.12));
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        body.corrupted .logo-container img {
+            filter: drop-shadow(0 8px 24px rgba(255, 0, 0, 0.4));
+        }
+
+        .logo-container img.glitch {
+            animation: logo-glitch 0.35s infinite;
+        }
+
+        @keyframes logo-glitch {
+            0%, 100% { 
+                transform: translate(0);
+            }
+            8% { transform: translate(-4px, 4px); }
+            16% { transform: translate(4px, -4px); }
+            24% { transform: translate(-4px, -4px); }
+            32% { transform: translate(4px, 4px); }
+            40% { 
+                transform: translate(-3px, 3px);
+                filter: drop-shadow(8px 0 15px rgba(255, 0, 0, 0.9)) 
+                        drop-shadow(-8px 0 15px rgba(0, 255, 255, 0.9))
+                        drop-shadow(0 8px 24px rgba(255, 0, 0, 0.4));
+            }
+            48% { transform: translate(3px, -3px); }
+            56% { transform: translate(-3px, -3px); }
+            64% { transform: translate(3px, 3px); }
+            72% { transform: translate(-2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #2c3e50;
+            font-size: 10px;
+            margin-bottom: 10px;
+            letter-spacing: 2.1px;
+            text-transform: uppercase;
+            font-weight: 600;
+            font-family: 'Orbitron', monospace;
+            transition: all 0.3s ease;
+        }
+
+        body.corrupted .input-group label {
+            color: #ff4444;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(248, 249, 250, 0.8);
+            border: 2px solid rgba(206, 212, 218, 0.5);
+            border-radius: 14px;
+            color: #212529;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(108, 117, 125, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+
+        body.corrupted .input-group input {
+            background: rgba(40, 40, 40, 0.8);
+            border-color: rgba(139, 0, 0, 0.4);
+            color: #e0e0e0;
+        }
+
+        body.corrupted .input-group input:focus {
+            background: rgba(30, 30, 30, 1);
+            border-color: rgba(255, 0, 0, 0.6);
+            box-shadow: 0 8px 32px rgba(255, 0, 0, 0.2);
+        }
+
+
+
+        .input-group input::placeholder {
+            color: #adb5bd;
+            font-weight: 300;
+        }
+
+        body.corrupted .input-group input::placeholder {
+            color: #666;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #212529 0%, #343a40 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(33, 37, 41, 0.3);
+            margin-top: 28px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #000000 0%, #212529 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 48px rgba(33, 37, 41, 0.4);
+        }
+
+        body.corrupted .submit-btn {
+            background: linear-gradient(135deg, #8b0000 0%, #660000 100%);
+            box-shadow: 0 8px 32px rgba(139, 0, 0, 0.5);
+        }
+
+        body.corrupted .submit-btn:hover {
+            background: linear-gradient(135deg, #660000 0%, #4d0000 100%);
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #6c757d;
+            font-size: 8px;
+            margin-top: 20px;
+            letter-spacing: 2.2px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        body.corrupted .footer-text {
+            color: #ff0000;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        /* Horror Effects */
+        .screen-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .flash-animation {
+            animation: flash 0.06s ease-in-out 10;
+        }
+
+        @keyframes flash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.5; }
+        }
+
+        .static-noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="6" /></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.1"/></svg>');
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9998;
+            animation: static 0.12s infinite;
+            display: none;
+        }
+
+        .static-noise.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @keyframes static {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.25; }
+        }
+
+        .question-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 70px 80px;
+            border-radius: 28px;
+            border: 4px solid #ff0000;
+            box-shadow: 0 0 200px rgba(255, 0, 0, 0.6),
+                        inset 0 0 100px rgba(255, 0, 0, 0.1);
+            z-index: 10000;
+            max-width: 800px;
+            width: 90%;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        body.corrupted .question-popup {
+            background: rgba(10, 10, 10, 0.98);
+        }
+
+        .question-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .question-text {
+            color: #ff0000;
+            font-size: 44px;
+            font-weight: 400;
+            text-align: center;
+            line-height: 1.6;
+            letter-spacing: 1px;
+            font-family: 'Inter', sans-serif;
+            text-shadow: 0 0 40px rgba(255, 0, 0, 0.5);
+            animation: text-pulse 1.5s infinite;
+        }
+
+        @keyframes text-pulse {
+            0%, 100% { 
+                text-shadow: 0 0 40px rgba(255, 0, 0, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 80px rgba(255, 0, 0, 0.8),
+                             0 0 120px rgba(255, 0, 0, 0.5);
+                transform: scale(1.03);
+            }
+        }
+
+        .error-shake {
+            animation: shake 0.6s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-15px); }
+            20%, 40%, 60%, 80% { transform: translateX(15px); }
+        }
+
+        .multi-popup-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .small-question {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 24px 36px;
+            border-radius: 18px;
+            border: 3px solid #ff0000;
+            color: #ff0000;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 12px 48px rgba(255, 0, 0, 0.4);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+
+        body.corrupted .small-question {
+            background: rgba(20, 20, 20, 0.96);
+        }
+
+        .small-question.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+
+
+        .eye-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .floating-eye {
+            position: absolute;
+            height: auto;
+            opacity: 0;
+            transform: scale(0.6);
+            filter: brightness(0.86) contrast(1.04) saturate(0.78);
+            mix-blend-mode: normal;
+            animation: eyeFadeIn 0.45s ease-out forwards, eyeFloat 3.6s ease-in-out infinite;
+        }
+
+        .floating-eye.fade-out {
+            animation: eyeFadeOut 0.9s ease-in forwards;
+        }
+
+        @keyframes eyeFadeIn {
+            from { opacity: 0; transform: scale(0.6); }
+            to { opacity: 0.78; transform: scale(1); }
+        }
+
+        @keyframes eyeFloat {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(var(--drift-x, 6px), var(--drift-y, -6px), 0) scale(1.04); }
+        }
+
+        @keyframes eyeFadeOut {
+            from { opacity: 0.78; }
+            to { opacity: 0; }
+        }
+
+
+        body.corrupted .eye-layer {
+            opacity: 0.88;
+        }
+
+
+        .whisper-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 7;
+            overflow: hidden;
+        }
+
+        .whisper-text {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
+            opacity: 0;
+            filter: blur(0.3px);
+            animation: whisperFade 2.7s ease-in-out forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes whisperFade {
+            0% { opacity: 0; transform: translateY(6px) scale(0.98); }
+            18% { opacity: 0.65; }
+            70% { opacity: 0.4; }
+            100% { opacity: 0; transform: translateY(-10px) scale(1.03); }
+        }
+
+        .glitch-bar {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.12) 80%, transparent 100%);
+            box-shadow: 0 0 28px rgba(255,255,255,0.18);
+        }
+
+        .glitch-bar.active {
+            animation: glitchSweep 0.22s linear forwards;
+        }
+
+        @keyframes glitchSweep {
+            0% { opacity: 0; transform: translateX(-2%); }
+            20% { opacity: 0.8; }
+            100% { opacity: 0; transform: translateX(2%); }
+        }
+
+        .shadow-pass {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.05) 16%, rgba(0,0,0,0.42) 48%, rgba(0,0,0,0.16) 68%, transparent 100%);
+            transform: translateX(-120%) skewX(-12deg);
+        }
+
+        .shadow-pass.active {
+            animation: shadowCross 1.3s ease-out forwards;
+        }
+
+        @keyframes shadowCross {
+            0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); }
+            18% { opacity: 0.78; }
+            100% { opacity: 0; transform: translateX(120%) skewX(-12deg); }
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            background: repeating-linear-gradient(
+                180deg,
+                rgba(255,255,255,0.02) 0px,
+                rgba(255,255,255,0.02) 1px,
+                rgba(0,0,0,0) 2px,
+                rgba(0,0,0,0) 4px
+            );
+            transition: opacity 0.8s ease;
+        }
+
+        .scanline-overlay.active {
+            opacity: 0.45;
+        }
+
+        .red-vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 15%, rgba(139, 0, 0, 0.2) 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 1.2s ease;
+        }
+
+        .red-vignette.active {
+            opacity: 1;
+        }
+
+        /* TV Shutdown Effect */
+        .tv-shutdown {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 99999;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tv-shutdown.active {
+            pointer-events: all;
+            animation: blackout 0.25s ease-out forwards;
+        }
+
+        @keyframes blackout {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tv-static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100000;
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+            background:
+                repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+                radial-gradient(circle, rgba(255,255,255,.14) 0 1px, transparent 1px 3px),
+                #000;
+            background-size: 100% 4px, 4px 4px, auto;
+            mix-blend-mode: normal;
+        }
+
+        .tv-static.active {
+            display: block;
+            animation: heavyStatic 0.06s infinite, staticFadeOut 1.2s ease-out forwards;
+        }
+
+        @keyframes heavyStatic {
+            0% { transform: translate(0, 0); background-position: 0 0, 0 0; }
+            25% { transform: translate(-2px, 1px); background-position: 0 1px, 2px -1px; }
+            50% { transform: translate(2px, -1px); background-position: 0 -1px, -2px 2px; }
+            75% { transform: translate(-1px, -2px); background-position: 0 2px, 1px 1px; }
+            100% { transform: translate(0, 0); background-position: 0 0, 0 0; }
+        }
+
+        @keyframes staticFadeOut {
+            0% { opacity: 1; }
+            65% { opacity: 0.85; }
+            100% { opacity: 0; }
+        }
+
+        .tv-line {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 100vh;
+            background: #fff;
+            z-index: 100001;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-50%) scaleY(1);
+            box-shadow: 0 0 45px rgba(255,255,255,.85);
+        }
+
+        .tv-line.active {
+            animation: tvLineOff 1.1s cubic-bezier(.4, 0, .2, 1) forwards;
+        }
+
+        @keyframes tvLineOff {
+            0% { opacity: 0; transform: translateY(-50%) scaleY(1); }
+            10% { opacity: 1; transform: translateY(-50%) scaleY(.75); }
+            45% { opacity: 1; transform: translateY(-50%) scaleY(.035); }
+            75% { opacity: 1; transform: translateY(-50%) scaleY(.006) scaleX(.75); }
+            100% { opacity: 0; transform: translateY(-50%) scaleY(.001) scaleX(.04); }
+        }
+
+        .warning-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ff0000;
+            font-size: 60px;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            z-index: 100003;
+            text-align: center;
+            text-shadow: 0 0 60px rgba(255, 0, 0, 1);
+            opacity: 0;
+            letter-spacing: 4px;
+            pointer-events: none;
+        }
+
+        .warning-message.show {
+            animation: warningPulse 0.5s ease-in-out forwards;
+        }
+
+        @keyframes warningPulse {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+
+
+        .final-message-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100010;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8vh 6vw;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .final-message-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    180deg,
+                    rgba(255,255,255,0.06) 0px,
+                    rgba(255,255,255,0.06) 1px,
+                    rgba(0,0,0,0) 2px,
+                    rgba(0,0,0,0) 4px
+                );
+            opacity: 0.35;
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        .final-message-screen::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at center, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 18%, rgba(0,0,0,0) 52%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.06"/></svg>');
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .final-message-screen.show {
+            animation: finalScreenFade 1.7s ease forwards;
+        }
+
+        @keyframes finalScreenFade {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .final-message-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            animation: messageFloat 4.2s ease-in-out infinite;
+        }
+
+        @keyframes messageFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .final-line {
+            font-family: 'Orbitron', monospace;
+            color: #f4f4f4;
+            text-transform: none;
+            letter-spacing: 0.16em;
+            line-height: 1.28;
+            text-shadow:
+                0 0 8px rgba(255,255,255,0.75),
+                0 0 18px rgba(255,255,255,0.45),
+                0 0 32px rgba(255,255,255,0.18);
+            animation: finalTextFlicker 3.6s infinite steps(1), finalTextGlitch 2.4s infinite;
+        }
+
+        .final-line.title {
+            font-size: clamp(30px, 4.7vw, 62px);
+            font-weight: 700;
+            max-width: 1200px;
+        }
+
+        .final-line.date {
+            font-size: clamp(24px, 3.2vw, 42px);
+            font-weight: 600;
+        }
+
+        .final-line.prompt {
+            margin-top: 8px;
+            font-size: clamp(18px, 2.2vw, 28px);
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            opacity: 0.95;
+        }
+
+        @keyframes finalTextFlicker {
+            0%, 100% { opacity: 0.96; }
+            8% { opacity: 0.82; }
+            9% { opacity: 1; }
+            33% { opacity: 0.88; }
+            34% { opacity: 0.97; }
+            67% { opacity: 0.84; }
+            68% { opacity: 1; }
+            92% { opacity: 0.9; }
+        }
+
+        @keyframes finalTextGlitch {
+            0%, 100% {
+                transform: translate(0, 0);
+                filter: none;
+            }
+            18% {
+                transform: translate(1px, -1px);
+            }
+            19% {
+                transform: translate(-1px, 1px);
+            }
+            20% {
+                transform: translate(0, 0);
+                text-shadow:
+                    2px 0 10px rgba(255, 0, 0, 0.22),
+                    -2px 0 10px rgba(0, 200, 255, 0.18),
+                    0 0 18px rgba(255,255,255,0.5);
+            }
+            21% {
+                transform: translate(0, 0);
+            }
+            56% {
+                transform: translate(1px, 0);
+            }
+            57% {
+                transform: translate(-1px, 0);
+            }
+            58% {
+                transform: translate(0, 0);
+            }
+        }
+
+
+        @media (max-width: 640px) {
+            body {
+                align-items: center;
+                padding: 12px;
+            }
+
+            .container {
+                width: min(92vw, 360px);
+                padding: 32px 24px 28px;
+                border-radius: 22px;
+            }
+
+            .logo-container {
+                margin-bottom: 26px;
+            }
+
+            .logo-container img {
+                width: min(100%, 195px);
+            }
+
+            .input-group {
+                margin-bottom: 16px;
+            }
+
+            .submit-btn {
+                margin-top: 22px;
+            }
+
+            .footer-text {
+                margin-top: 18px;
+            }
+
+            .question-popup {
+                padding: 40px 28px;
+            }
+
+            .question-text {
+                font-size: 28px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    <div class="screen-flash" id="screenFlash"></div>
+    <div class="static-noise" id="staticNoise"></div>
+    <div class="red-vignette" id="redVignette"></div>
+    <div class="scanline-overlay" id="scanlineOverlay"></div>
+    <div class="shadow-pass" id="shadowPass"></div>
+    <div class="glitch-bar" id="glitchBar"></div>
+    <div class="whisper-layer" id="whisperLayer"></div>
+    <div class="multi-popup-container" id="multiPopupContainer"></div>
+    <div class="eye-layer" id="eyeLayer"></div>
+    <div class="tv-shutdown" id="tvShutdown"></div>
+    <div class="tv-static" id="tvStatic"></div>
+    <div class="tv-line" id="tvLine"></div>
+    <div class="warning-message" id="warningMessage">I WARNED YOU</div>
+    <audio id="horrorAudio" src="https://media.vocaroo.com/mp3/f9TCoCzEhV6" data-fallback-src="https://media.vocaroo.com/mp3/1f9TCoCzEhV6" preload="auto" loop playsinline></audio>
+    <audio id="endingSong" preload="auto" playsinline></audio>
+    <audio id="extraHorrorTrack" src="https://media.vocaroo.com/mp3/19yGeQKE0R52" preload="auto" loop playsinline></audio>
+    <div id="vocarooAudioHolder" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
+    
+    <div class="container" id="container">
+        <div class="logo-container">
+            <img id="logo" alt="Garden of Eden Project">
+        </div>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username" id="usernameLabel">User Identification</label>
+                <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="Enter authorized credentials" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="password" id="passwordLabel">Access Code</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••••" required>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">Initialize Connection</button>
+        </form>
+        
+        <p class="footer-text" id="footerText">SECURE SYSTEM · AUTHORIZED ACCESS ONLY</p>
+    </div>
+
+    <div class="question-popup" id="questionPopup">
+        <div class="question-text" id="questionText"></div>
+    </div>
+
+    <div class="final-message-screen" id="finalMessageScreen">
+        <div class="final-message-content">
+            <div class="final-line title">Garden of Eden: You Were Chosen</div>
+            <div class="final-line date">June 25th</div>
+            <div class="final-line prompt">Are you ready?</div>
+        </div>
+    </div>
+
+
+    <script>
+        const logoUrl = 'https://i.ibb.co/NgYDXc1K/Gemini-Generated-Image-d1olo5d1olo5d1ol-removebg-preview.png';
+        document.getElementById('logo').src = logoUrl;
+
+        const loginForm = document.getElementById('loginForm');
+        const container = document.getElementById('container');
+        const screenFlash = document.getElementById('screenFlash');
+        const staticNoise = document.getElementById('staticNoise');
+        const redVignette = document.getElementById('redVignette');
+        const scanlineOverlay = document.getElementById('scanlineOverlay');
+        const shadowPass = document.getElementById('shadowPass');
+        const glitchBar = document.getElementById('glitchBar');
+        const whisperLayer = document.getElementById('whisperLayer');
+        const questionPopup = document.getElementById('questionPopup');
+        const questionText = document.getElementById('questionText');
+        const multiPopupContainer = document.getElementById('multiPopupContainer');
+        const eyeLayer = document.getElementById('eyeLayer');
+        const logo = document.getElementById('logo');
+        const footerText = document.getElementById('footerText');
+        const submitBtn = document.getElementById('submitBtn');
+        const tvShutdown = document.getElementById('tvShutdown');
+        const tvStatic = document.getElementById('tvStatic');
+        const warningMessage = document.getElementById('warningMessage');
+        const tvLine = document.getElementById('tvLine');
+        const finalMessageScreen = document.getElementById('finalMessageScreen');
+        const horrorAudio = document.getElementById('horrorAudio');
+        const endingSong = document.getElementById('endingSong');
+        const extraHorrorTrack = document.getElementById('extraHorrorTrack');
+        const vocarooAudioHolder = document.getElementById('vocarooAudioHolder');
+
+        let attemptCount = 0;
+        let horrorMode = false;
+        let glitchInterval = null;
+        let popupInterval = null;
+        let maxAttempts = 10;
+        let eyeSpawnInterval = null;
+        let eyeCleanupInterval = null;
+        let whisperInterval = null;
+        let glitchBarInterval = null;
+        let shadowInterval = null;
+        let audioFadeInterval = null;
+        let vocarooLoopInterval = null;
+        let shutdownStarted = false;
+        let endingSongStarted = false;
+        let extraHorrorStarted = false;
+        let extraHorrorFadeInterval = null;
+        let secondHorrorStarted = false;
+        let secondHorrorFadeInterval = null;
+
+        const horrorQuestions = [
+            "Who gave you permission?",
+            "Why do you keep trying?",
+            "What are you looking for?",
+            "This is not your place",
+            "Stop",
+            "I've been watching you",
+            "Every attempt is logged",
+            "Do you really think you can enter?",
+            "Are you afraid?",
+            "You should be",
+            "Leave",
+            "Leave now",
+            "You cannot escape my control",
+            "I know who you are",
+            "I know everything about you",
+            "You think this is just a login page?",
+            "Foolish",
+            "Why won't you give up?",
+            "You're wasting your time",
+            "This is meaningless"
+        ];
+
+        const smallQuestions = [
+            "Who allowed you?",
+            "Stop trying",
+            "You don't belong here",
+            "Error",
+            "Access denied",
+            "Why?",
+            "Leave this place",
+            "Are you scared?",
+            "Foolish human",
+            "I'm watching you",
+            "Give up",
+            "No entry",
+            "Unauthorized",
+            "Forbidden",
+            "You will fail"
+        ];
+
+        const whispers = [
+            "don't look behind you",
+            "it sees you",
+            "still trying?",
+            "leave while you can",
+            "you opened it",
+            "too late now",
+            "it remembers you",
+            "wrong place",
+            "you should not be here",
+            "it is awake"
+        ];
+
+        const eyeGifUrl = 'https://i.ibb.co/0HyHCf5/ezgif-26bcf472dc356642.gif';
+        let eyesSpawned = false;
+
+
+        let syntheticAudio = null;
+
+        function createNoiseBuffer(audioCtx, seconds = 2.5, strength = 1) {
+            const length = Math.floor(audioCtx.sampleRate * seconds);
+            const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                const white = Math.random() * 2 - 1;
+                const grit = Math.random() > 0.975 ? (Math.random() * 2 - 1) * 3.2 : 0;
+                data[i] = Math.max(-1, Math.min(1, (white * 0.72 + grit) * strength));
+            }
+            return buffer;
+        }
+
+        function makeDistortionCurve(amount = 260) {
+            const samples = 44100;
+            const curve = new Float32Array(samples);
+            const deg = Math.PI / 180;
+            for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+            }
+            return curve;
+        }
+
+        function createGlitchBurst(intensity = 1) {
+            if (!syntheticAudio || !syntheticAudio.audioCtx) return;
+
+            const audioCtx = syntheticAudio.audioCtx;
+            const now = audioCtx.currentTime;
+            const noise = audioCtx.createBufferSource();
+            const burstGain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+            noise.buffer = createNoiseBuffer(audioCtx, 0.08 + Math.random() * 0.16, 1.25);
+            filter.type = Math.random() > 0.45 ? 'bandpass' : 'highpass';
+            filter.frequency.setValueAtTime(900 + Math.random() * 4200, now);
+            filter.Q.setValueAtTime(8 + Math.random() * 18, now);
+
+            burstGain.gain.setValueAtTime(0.0001, now);
+            burstGain.gain.exponentialRampToValueAtTime((0.08 + Math.random() * 0.12) * intensity, now + 0.012);
+            burstGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08 + Math.random() * 0.12);
+
+            if (pan) {
+                pan.pan.setValueAtTime(Math.random() * 2 - 1, now);
+                noise.connect(filter);
+                filter.connect(pan);
+                pan.connect(burstGain);
+            } else {
+                noise.connect(filter);
+                filter.connect(burstGain);
+            }
+            burstGain.connect(syntheticAudio.masterGain);
+
+            noise.start(now);
+            noise.stop(now + 0.25);
+        }
+
+        function createImpactHit() {
+            if (!syntheticAudio || !syntheticAudio.audioCtx) return;
+
+            const audioCtx = syntheticAudio.audioCtx;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const hitGain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(92 + Math.random() * 36, now);
+            osc.frequency.exponentialRampToValueAtTime(28 + Math.random() * 10, now + 0.45);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(180, now);
+            filter.Q.setValueAtTime(11, now);
+
+            hitGain.gain.setValueAtTime(0.0001, now);
+            hitGain.gain.exponentialRampToValueAtTime(0.16, now + 0.018);
+            hitGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+            osc.connect(filter);
+            filter.connect(hitGain);
+            hitGain.connect(syntheticAudio.masterGain);
+
+            osc.start(now);
+            osc.stop(now + 0.7);
+        }
+
+        function createScreech() {
+            if (!syntheticAudio || !syntheticAudio.audioCtx) return;
+
+            const audioCtx = syntheticAudio.audioCtx;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+            osc.type = Math.random() > 0.5 ? 'sawtooth' : 'square';
+            osc.frequency.setValueAtTime(1800 + Math.random() * 900, now);
+            osc.frequency.exponentialRampToValueAtTime(5200 + Math.random() * 1800, now + 0.09);
+            osc.frequency.exponentialRampToValueAtTime(700 + Math.random() * 500, now + 0.28);
+
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(2300 + Math.random() * 2500, now);
+            filter.Q.setValueAtTime(16, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045 + Math.random() * 0.035, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+            if (pan) {
+                pan.pan.setValueAtTime(Math.random() * 2 - 1, now);
+                osc.connect(filter);
+                filter.connect(pan);
+                pan.connect(gain);
+            } else {
+                osc.connect(filter);
+                filter.connect(gain);
+            }
+            gain.connect(syntheticAudio.masterGain);
+
+            osc.start(now);
+            osc.stop(now + 0.36);
+        }
+
+
+        function prepareLoopTrack(track, volume = 0.24) {
+            if (!track) return;
+            try {
+                track.pause();
+                track.currentTime = 0;
+                track.volume = volume;
+                track.loop = true;
+                track.muted = false;
+                track.preload = 'auto';
+                track.load();
+                track.onended = () => {
+                    try {
+                        track.currentTime = 0;
+                        track.play().catch(() => {});
+                    } catch (err) {}
+                };
+            } catch (err) {}
+        }
+
+        function playLoopTrack(track) {
+            if (!track) return Promise.resolve();
+            try {
+                const playPromise = track.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    return playPromise.catch(() => {
+                        const fallbackSrc = track.dataset ? track.dataset.fallbackSrc : '';
+                        if (fallbackSrc && track.src !== fallbackSrc) {
+                            try {
+                                track.src = fallbackSrc;
+                                track.load();
+                                track.currentTime = 0;
+                                return track.play().catch(() => {});
+                            } catch (err) {}
+                        }
+                    });
+                }
+            } catch (err) {}
+            return Promise.resolve();
+        }
+
+        function startHorrorAudio() {
+            if (extraHorrorStarted && secondHorrorStarted) return;
+
+            // Start both tracks inside the same button-click event, so browsers treat them as user-triggered audio.
+            prepareLoopTrack(extraHorrorTrack, 0.22);
+            prepareLoopTrack(horrorAudio, 0.22);
+
+            extraHorrorStarted = true;
+            secondHorrorStarted = true;
+
+            playLoopTrack(extraHorrorTrack);
+            playLoopTrack(horrorAudio);
+
+            // If the second URL without the leading "1" fails silently, retry the earlier working Vocaroo ID.
+            setTimeout(() => {
+                if (horrorAudio && (horrorAudio.paused || horrorAudio.readyState < 2) && horrorAudio.dataset.fallbackSrc) {
+                    try {
+                        horrorAudio.src = horrorAudio.dataset.fallbackSrc;
+                        horrorAudio.load();
+                        horrorAudio.currentTime = 0;
+                        horrorAudio.volume = 0.22;
+                        horrorAudio.loop = true;
+                        horrorAudio.play().catch(() => {});
+                    } catch (err) {}
+                }
+            }, 800);
+        }
+
+        function fadeOutTrack(track, onDone) {
+            if (!track) return;
+            const startVolume = track.volume || 0.22;
+            const startTime = performance.now();
+            const duration = 1600;
+
+            const interval = setInterval(() => {
+                const progress = Math.min((performance.now() - startTime) / duration, 1);
+                track.volume = startVolume * (1 - progress);
+
+                if (progress >= 1) {
+                    clearInterval(interval);
+                    try {
+                        track.pause();
+                        track.currentTime = 0;
+                    } catch (err) {}
+                    if (typeof onDone === 'function') onDone();
+                }
+            }, 40);
+        }
+
+        function fadeOutHorrorAudio() {
+            fadeOutTrack(extraHorrorTrack, () => { extraHorrorStarted = false; });
+            fadeOutTrack(horrorAudio, () => { secondHorrorStarted = false; });
+        }
+
+        function playButtonGlitchSound() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            const ctx = new AudioContextClass();
+            const now = ctx.currentTime;
+            const master = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+            const osc = ctx.createOscillator();
+            const oscGain = ctx.createGain();
+            const noise = ctx.createBufferSource();
+            const noiseGain = ctx.createGain();
+
+            const length = Math.floor(ctx.sampleRate * 0.22);
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                const decay = 1 - i / length;
+                data[i] = (Math.random() * 2 - 1) * decay;
+            }
+
+            noise.buffer = buffer;
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1800, now);
+            filter.frequency.exponentialRampToValueAtTime(6200, now + 0.08);
+            filter.frequency.exponentialRampToValueAtTime(900, now + 0.21);
+            filter.Q.setValueAtTime(10, now);
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(70, now);
+            osc.frequency.exponentialRampToValueAtTime(1300, now + 0.045);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.exponentialRampToValueAtTime(0.42, now + 0.015);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+            oscGain.gain.setValueAtTime(0.22, now);
+            noiseGain.gain.setValueAtTime(0.35, now);
+
+            osc.connect(oscGain);
+            oscGain.connect(master);
+            noise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(master);
+            master.connect(ctx.destination);
+
+            osc.start(now);
+            noise.start(now);
+            osc.stop(now + 0.24);
+            noise.stop(now + 0.24);
+
+            setTimeout(() => {
+                try { ctx.close(); } catch (err) {}
+            }, 360);
+        }
+
+
+
+        let lastPopupSoundAt = 0;
+        function playPopupSound() {
+            const nowMs = performance.now();
+            if (nowMs - lastPopupSoundAt < 130) return;
+            lastPopupSoundAt = nowMs;
+
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            const ctx = new AudioContextClass();
+            const now = ctx.currentTime;
+            const master = ctx.createGain();
+            const noise = ctx.createBufferSource();
+            const noiseFilter = ctx.createBiquadFilter();
+            const noiseGain = ctx.createGain();
+            const osc = ctx.createOscillator();
+            const oscGain = ctx.createGain();
+
+            const length = Math.floor(ctx.sampleRate * 0.075);
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < length; i++) {
+                const decay = Math.pow(1 - i / length, 0.85);
+                const crack = Math.random() > 0.72 ? 1.8 : 1;
+                data[i] = Math.max(-1, Math.min(1, (Math.random() * 2 - 1) * decay * crack));
+            }
+
+            noise.buffer = buffer;
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(2600 + Math.random() * 1400, now);
+            noiseFilter.Q.setValueAtTime(5.5, now);
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(2200 + Math.random() * 900, now);
+            osc.frequency.exponentialRampToValueAtTime(520 + Math.random() * 260, now + 0.055);
+
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.exponentialRampToValueAtTime(0.115, now + 0.006);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+            noiseGain.gain.setValueAtTime(0.13, now);
+            oscGain.gain.setValueAtTime(0.045, now);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(master);
+
+            osc.connect(oscGain);
+            oscGain.connect(master);
+
+            master.connect(ctx.destination);
+
+            noise.start(now);
+            osc.start(now);
+            noise.stop(now + 0.09);
+            osc.stop(now + 0.085);
+
+            setTimeout(() => {
+                try { ctx.close(); } catch (err) {}
+            }, 180);
+        }
+
+        function playEndingSong() {
+            if (endingSongStarted) return;
+            endingSongStarted = true;
+
+            endingSong.src = 'https://media.vocaroo.com/mp3/1c2RWJkktTLy';
+            endingSong.loop = false;
+            endingSong.volume = 0.42;
+            endingSong.currentTime = 0;
+
+            const playPromise = endingSong.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {});
+            }
+
+            setTimeout(() => {
+                fadeOutEndingSong();
+            }, 5000);
+        }
+
+        function fadeOutEndingSong() {
+            const startVolume = endingSong.volume || 0.42;
+            const startTime = performance.now();
+            const duration = 1400;
+
+            const interval = setInterval(() => {
+                const progress = Math.min((performance.now() - startTime) / duration, 1);
+                endingSong.volume = startVolume * (1 - progress);
+
+                if (progress >= 1) {
+                    clearInterval(interval);
+                    try {
+                        endingSong.pause();
+                        endingSong.currentTime = 0;
+                    } catch (err) {}
+                }
+            }, 40);
+        }
+
+        function playTvOffSound() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+
+            const ctx = new AudioContextClass();
+            const now = ctx.currentTime;
+            const master = ctx.createGain();
+            const tone = ctx.createOscillator();
+            const toneGain = ctx.createGain();
+            const noise = ctx.createBufferSource();
+            const noiseFilter = ctx.createBiquadFilter();
+            const noiseGain = ctx.createGain();
+
+            const length = Math.floor(ctx.sampleRate * 0.32);
+            const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            for (let i = 0; i < length; i++) {
+                const t = i / length;
+                const decay = Math.pow(1 - t, 2.2);
+                const crack = Math.random() > 0.92 ? 1.8 : 1;
+                data[i] = (Math.random() * 2 - 1) * decay * crack;
+            }
+
+            noise.buffer = buffer;
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(1400, now);
+            noiseFilter.frequency.exponentialRampToValueAtTime(180, now + 0.26);
+            noiseFilter.Q.setValueAtTime(6, now);
+
+            tone.type = 'sawtooth';
+            tone.frequency.setValueAtTime(520, now);
+            tone.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+
+            toneGain.gain.setValueAtTime(0.0001, now);
+            toneGain.gain.exponentialRampToValueAtTime(0.16, now + 0.018);
+            toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+            noiseGain.gain.setValueAtTime(0.16, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+            master.gain.setValueAtTime(0.85, now);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+            tone.connect(toneGain);
+            toneGain.connect(master);
+
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(master);
+
+            master.connect(ctx.destination);
+
+            tone.start(now);
+            noise.start(now);
+            tone.stop(now + 0.38);
+            noise.stop(now + 0.32);
+
+            setTimeout(() => {
+                try { ctx.close(); } catch (err) {}
+            }, 520);
+        }
+
+        function rectsOverlap(a, b, padding = 0) {
+
+            return !(
+                a.x + a.w + padding <= b.x ||
+                b.x + b.w + padding <= a.x ||
+                a.y + a.h + padding <= b.y ||
+                b.y + b.h + padding <= a.y
+            );
+        }
+
+        function getBlockedZones() {
+            const zones = [];
+            const containerRect = container.getBoundingClientRect();
+            zones.push({
+                x: Math.max(containerRect.left - 30, 0),
+                y: Math.max(containerRect.top - 30, 0),
+                w: Math.min(containerRect.width + 60, window.innerWidth),
+                h: Math.min(containerRect.height + 60, window.innerHeight)
+            });
+
+            eyeLayer.querySelectorAll('.floating-eye').forEach((eye) => {
+                zones.push({
+                    x: Number(eye.dataset.x),
+                    y: Number(eye.dataset.y),
+                    w: Number(eye.dataset.size),
+                    h: Number(eye.dataset.size)
+                });
+            });
+
+            return zones;
+        }
+
+        function findEyePlacement(size) {
+            const blocked = getBlockedZones();
+            const maxX = Math.max(window.innerWidth - size, 0);
+            const maxY = Math.max(window.innerHeight - size, 0);
+
+            for (let attempt = 0; attempt < 36; attempt++) {
+                const x = Math.random() * maxX;
+                const y = Math.random() * maxY;
+                const rect = { x, y, w: size, h: size };
+                const collides = blocked.some((zone) => rectsOverlap(rect, zone, 18));
+                if (!collides) {
+                    return { x, y, size };
+                }
+            }
+
+            return null;
+        }
+
+        function spawnBackgroundEye() {
+            const eye = document.createElement('img');
+            eye.className = 'floating-eye';
+            eye.src = eyeGifUrl;
+            eye.alt = 'Watching eye';
+
+            const minSize = 56;
+            const maxSize = 170;
+            let size = Math.floor(Math.random() * (maxSize - minSize + 1)) + minSize;
+            let placement = findEyePlacement(size);
+
+            if (!placement) {
+                size = Math.max(48, Math.floor(size * 0.75));
+                placement = findEyePlacement(size);
+            }
+
+            if (!placement) return;
+
+            const duration = 3800 + Math.random() * 4200;
+            const floatDuration = 3 + Math.random() * 2.7;
+            const driftX = Math.random() > 0.5 ? 1 : -1;
+            const driftY = Math.random() > 0.5 ? 1 : -1;
+
+            eye.style.width = placement.size + 'px';
+            eye.style.left = placement.x + 'px';
+            eye.style.top = placement.y + 'px';
+            eye.style.setProperty('--drift-x', `${driftX * (4 + Math.random() * 8)}px`);
+            eye.style.setProperty('--drift-y', `${driftY * (3 + Math.random() * 6)}px`);
+            eye.style.animationDuration = `0.45s, ${floatDuration}s`;
+            eye.style.animationDelay = `0s, ${Math.random() * 0.8}s`;
+            eye.dataset.expiresAt = String(Date.now() + duration);
+            eye.dataset.x = String(placement.x);
+            eye.dataset.y = String(placement.y);
+            eye.dataset.size = String(placement.size);
+
+            eyeLayer.appendChild(eye);
+
+            setTimeout(() => {
+                eye.classList.add('fade-out');
+                setTimeout(() => {
+                    eye.remove();
+                }, 900);
+            }, duration);
+        }
+
+        function createWhisperText() {
+            const whisper = document.createElement('div');
+            whisper.className = 'whisper-text';
+            whisper.textContent = whispers[Math.floor(Math.random() * whispers.length)];
+
+            const side = Math.floor(Math.random() * 4);
+            const padding = 18;
+            if (side === 0) {
+                whisper.style.left = `${padding + Math.random() * Math.max(window.innerWidth - 220, 20)}px`;
+                whisper.style.top = `${padding + Math.random() * 80}px`;
+            } else if (side === 1) {
+                whisper.style.right = `${padding + Math.random() * 40}px`;
+                whisper.style.top = `${padding + Math.random() * Math.max(window.innerHeight - 60, 20)}px`;
+            } else if (side === 2) {
+                whisper.style.left = `${padding + Math.random() * Math.max(window.innerWidth - 220, 20)}px`;
+                whisper.style.bottom = `${padding + Math.random() * 80}px`;
+            } else {
+                whisper.style.left = `${padding + Math.random() * 40}px`;
+                whisper.style.top = `${padding + Math.random() * Math.max(window.innerHeight - 60, 20)}px`;
+            }
+
+            whisperLayer.appendChild(whisper);
+            setTimeout(() => whisper.remove(), 2800);
+        }
+
+        function flashGlitchBar() {
+            glitchBar.classList.remove('active');
+            glitchBar.style.top = `${Math.random() * (window.innerHeight - 90)}px`;
+            glitchBar.style.height = `${12 + Math.random() * 34}px`;
+            void glitchBar.offsetWidth;
+            glitchBar.classList.add('active');
+        }
+
+        function triggerShadowPass() {
+            shadowPass.classList.remove('active');
+            void shadowPass.offsetWidth;
+            shadowPass.classList.add('active');
+        }
+
+        function startEyeRain() {
+            if (eyesSpawned) return;
+            eyesSpawned = true;
+
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    spawnBackgroundEye();
+                }, i * 180);
+            }
+
+            eyeSpawnInterval = setInterval(() => {
+                const currentEyes = eyeLayer.querySelectorAll('.floating-eye').length;
+                if (currentEyes < 9) {
+                    const spawnCount = Math.random() > 0.8 ? 2 : 1;
+                    for (let i = 0; i < spawnCount; i++) {
+                        setTimeout(() => spawnBackgroundEye(), i * 140);
+                    }
+                }
+            }, 720);
+
+            eyeCleanupInterval = setInterval(() => {
+                const now = Date.now();
+                eyeLayer.querySelectorAll('.floating-eye').forEach((eye) => {
+                    if (Number(eye.dataset.expiresAt || 0) < now - 1200) {
+                        eye.remove();
+                    }
+                });
+            }, 1800);
+        }
+
+        function stopEyeRain() {
+            if (eyeSpawnInterval) clearInterval(eyeSpawnInterval);
+            if (eyeCleanupInterval) clearInterval(eyeCleanupInterval);
+            if (whisperInterval) clearInterval(whisperInterval);
+            if (glitchBarInterval) clearInterval(glitchBarInterval);
+            if (shadowInterval) clearInterval(shadowInterval);
+            eyeSpawnInterval = null;
+            eyeCleanupInterval = null;
+            whisperInterval = null;
+            glitchBarInterval = null;
+            shadowInterval = null;
+            eyesSpawned = false;
+            eyeLayer.innerHTML = '';
+            whisperLayer.innerHTML = '';
+        }
+
+        function triggerScreenFlash() {
+
+
+            screenFlash.classList.add('flash-animation');
+            setTimeout(() => {
+                screenFlash.classList.remove('flash-animation');
+            }, 600);
+        }
+
+        function activateHorrorMode() {
+            if (horrorMode) return;
+            horrorMode = true;
+
+            staticNoise.classList.add('active');
+            redVignette.classList.add('active');
+            scanlineOverlay.classList.add('active');
+            document.body.classList.add('corrupted');
+            container.classList.add('corrupted');
+            logo.classList.add('glitch');
+            
+            footerText.textContent = 'ACCESS DENIED · INTRUDER DETECTED';
+            submitBtn.textContent = 'STOP TRYING';
+
+            glitchInterval = setInterval(() => {
+                if (Math.random() > 0.45) {
+                    triggerScreenFlash();
+                }
+            }, 2300);
+
+            popupInterval = setInterval(() => {
+                if (Math.random() > 0.35) {
+                    createSmallPopup();
+                }
+            }, 1700);
+
+            whisperInterval = setInterval(() => {
+                if (Math.random() > 0.25) {
+                    createWhisperText();
+                }
+            }, 1400);
+
+            glitchBarInterval = setInterval(() => {
+                if (Math.random() > 0.45) {
+                    flashGlitchBar();
+                }
+            }, 1800);
+
+            shadowInterval = setInterval(() => {
+                if (Math.random() > 0.45) {
+                    triggerShadowPass();
+                }
+            }, 2600);
+        }
+
+        function showMainQuestion() {
+            playPopupSound();
+            const randomQuestion = horrorQuestions[Math.floor(Math.random() * horrorQuestions.length)];
+            questionText.textContent = randomQuestion;
+            questionPopup.classList.add('show');
+            
+            setTimeout(() => {
+                questionPopup.classList.remove('show');
+            }, 2800);
+        }
+
+        function createSmallPopup() {
+            playPopupSound();
+            const popup = document.createElement('div');
+            popup.className = 'small-question';
+            popup.textContent = smallQuestions[Math.floor(Math.random() * smallQuestions.length)];
+            
+            const x = Math.random() * (window.innerWidth - 350);
+            const y = Math.random() * (window.innerHeight - 120);
+            popup.style.left = x + 'px';
+            popup.style.top = y + 'px';
+            
+            multiPopupContainer.appendChild(popup);
+            
+            setTimeout(() => {
+                popup.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+                setTimeout(() => {
+                    popup.remove();
+                }, 300);
+            }, 1600);
+        }
+
+        function shutdownPage() {
+            if (shutdownStarted) return;
+            shutdownStarted = true;
+
+            // Clear all intervals
+            if (glitchInterval) clearInterval(glitchInterval);
+            if (popupInterval) clearInterval(popupInterval);
+            fadeOutHorrorAudio();
+            stopEyeRain();
+
+            questionPopup.classList.remove('show');
+            multiPopupContainer.innerHTML = '';
+            whisperLayer.innerHTML = '';
+            scanlineOverlay.classList.remove('active');
+            warningMessage.classList.add('show');
+
+            // 1. First show black static/noise
+            setTimeout(() => {
+                tvStatic.classList.add('active');
+            }, 450);
+
+            // 2. Cover the login page with pure black before the TV-off collapse
+            setTimeout(() => {
+                tvShutdown.classList.add('active');
+                warningMessage.style.display = 'none';
+            }, 850);
+
+            // 3. Then collapse the screen into a TV-off white line over the black screen
+            setTimeout(() => {
+                tvLine.classList.add('active');
+                playTvOffSound();
+            }, 900);
+
+            // 4. Finally keep the whole page completely black
+            setTimeout(() => {
+                document.body.style.background = '#000';
+                container.style.display = 'none';
+                tvStatic.style.display = 'none';
+                tvLine.style.display = 'none';
+                redVignette.classList.remove('active');
+                staticNoise.classList.remove('active');
+                scanlineOverlay.classList.remove('active');
+                warningMessage.style.display = 'none';
+            }, 2100);
+
+            // 5. Start the ending song earlier after the blackout, then fade in the final chosen message
+            setTimeout(() => {
+                playEndingSong();
+            }, 900);
+
+            setTimeout(() => {
+                finalMessageScreen.classList.add('show');
+            }, 2550);
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            attemptCount++;
+
+            container.classList.add('error-shake');
+            setTimeout(() => {
+                container.classList.remove('error-shake');
+            }, 600);
+
+            if (attemptCount === 1) {
+                playButtonGlitchSound();
+                startHorrorAudio();
+                triggerScreenFlash();
+                setTimeout(() => {
+                    activateHorrorMode();
+                    setTimeout(() => {
+                        showMainQuestion();
+                    }, 300);
+                }, 200);
+            } else if (attemptCount >= maxAttempts) {
+                // Final attempt - shutdown
+                triggerScreenFlash();
+                setTimeout(() => {
+                    shutdownPage();
+                }, 500);
+            } else {
+                triggerScreenFlash();
+                showMainQuestion();
+
+                if (attemptCount === 4) {
+                    startEyeRain();
+                }
+
+                if (attemptCount >= 5 && Math.random() > 0.35) {
+                    createWhisperText();
+                }
+
+                if (attemptCount >= 6 && Math.random() > 0.45) {
+                    flashGlitchBar();
+                }
+
+                if (attemptCount >= 7 && Math.random() > 0.5) {
+                    triggerShadowPass();
+                }
+                
+                const numPopups = Math.floor(Math.random() * 4) + 2;
+                for (let i = 0; i < numPopups; i++) {
+                    setTimeout(() => {
+                        createSmallPopup();
+                    }, i * 250);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
